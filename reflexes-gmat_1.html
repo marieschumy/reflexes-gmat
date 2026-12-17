@@ -1,0 +1,955 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Réflexes GMAT</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* Layout: GMAT noteboard — graph-paper ground, deck rail on the left, one big flashcard in the middle; reference sheets as tables */
+:root{
+  --bg:#F2F5F8; --surface:#FFFFFF; --ink:#132033; --muted:#5A6678; --line:#D6DDE6; --soft:#E8EDF7;
+  --grid:rgba(31,79,209,.07);
+  --accent:#1F4FD1; --accent-ink:#FFFFFF;
+  --hl:#FFE14D; --hl-ink:#1A1A12;
+  --good:#1D8048; --bad:#C0392B; --warn:#B26B00;
+  --f-display:"Bricolage Grotesque","Segoe UI",system-ui,sans-serif;
+  --f-body:"IBM Plex Sans","Segoe UI",system-ui,sans-serif;
+  --f-mono:"IBM Plex Mono",ui-monospace,"Cascadia Mono",Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0E141C; --surface:#151D28; --ink:#E4EAF2; --muted:#93A0B2; --line:#283444; --soft:#1C2737;
+  --grid:rgba(126,162,255,.06); --accent:#7EA2FF; --accent-ink:#0E141C;
+  --hl:#E9C93F; --hl-ink:#15130A; --good:#4CC384; --bad:#FF7F70; --warn:#E5B04A; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0E141C; --surface:#151D28; --ink:#E4EAF2; --muted:#93A0B2; --line:#283444; --soft:#1C2737;
+  --grid:rgba(126,162,255,.06); --accent:#7EA2FF; --accent-ink:#0E141C;
+  --hl:#E9C93F; --hl-ink:#15130A; --good:#4CC384; --bad:#FF7F70; --warn:#E5B04A; color-scheme:dark}
+
+*{box-sizing:border-box}
+body{background-color:var(--bg);background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:24px 24px;color:var(--ink);font-family:var(--f-body);font-size:15px;line-height:1.5}
+.wrap{max-width:1180px;margin:0 auto;padding-inline:16px;padding-block:0 56px}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible,label:focus-within{outline:2px solid var(--accent);outline-offset:2px}
+h1,h2,h3{font-family:var(--f-display);text-wrap:balance;margin:0;line-height:1.15}
+mark{background:var(--hl);color:var(--hl-ink);padding:0 .25em;border-radius:3px}
+.mono{font-family:var(--f-mono);font-variant-numeric:tabular-nums}
+
+/* header */
+header{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px 24px;padding-block:28px 20px}
+.brand h1{font-size:30px;font-weight:700;letter-spacing:-.01em}
+.brand h1 span{background:linear-gradient(transparent 58%,var(--hl) 58%);color:inherit;padding:0 2px}
+.brand p{margin:4px 0 0;color:var(--muted);font-size:14px}
+.tabs{display:flex;gap:4px;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:4px}
+.tabs button{border:0;background:transparent;padding:7px 14px;border-radius:7px;font-weight:500;color:var(--muted)}
+.tabs button[aria-selected="true"]{background:var(--ink);color:var(--bg)}
+
+/* train layout */
+.train{display:grid;grid-template-columns:300px minmax(0,1fr);gap:24px;align-items:start}
+@media (max-width:860px){.train{grid-template-columns:1fr}.rail{order:2}}
+.rail{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px;display:flex;flex-direction:column;gap:16px}
+.rail h3{font-family:var(--f-body);font-size:11px;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);font-weight:600}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.seg button{border:0;background:transparent;padding:7px 4px;font-size:12.5px;line-height:1.2;color:var(--muted)}
+.seg button+button{border-left:1px solid var(--line)}
+.seg button[aria-pressed="true"]{background:var(--soft);color:var(--ink);font-weight:600}
+.decks{display:flex;flex-direction:column;gap:2px}
+.deck{display:grid;grid-template-columns:18px minmax(0,1fr) auto;align-items:center;gap:4px 10px;padding:6px 8px;border-radius:8px;cursor:pointer}
+.deck:hover{background:var(--soft)}
+.deck input{margin:0;accent-color:var(--accent);width:16px;height:16px}
+.deck .nm{font-size:14px;line-height:1.25}
+.deck .ct{font-family:var(--f-mono);font-size:11.5px;color:var(--muted)}
+.deck .bar{grid-column:2 / 4;height:3px;background:var(--line);border-radius:2px;overflow:hidden}
+.deck .bar i{display:block;height:100%;background:var(--good);width:0}
+.quick{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border:1px solid var(--line);background:transparent;border-radius:999px;padding:3px 10px;font-size:12.5px;color:var(--muted)}
+.chip:hover{border-color:var(--accent);color:var(--accent)}
+.danger{color:var(--bad)}
+
+/* card */
+.stage{display:flex;flex-direction:column;gap:14px;min-width:0}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:20px 24px 26px;box-shadow:0 1px 0 var(--line),0 12px 32px -18px rgba(19,32,51,.25);min-height:380px;display:flex;flex-direction:column}
+.meta{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;font-size:12.5px;color:var(--muted)}
+.tag{font-weight:600;color:var(--ink)}
+.dir{border:1px solid var(--line);border-radius:999px;padding:1px 8px}
+.lvl{margin-left:auto;display:flex;gap:3px;align-items:center}
+.lvl i{width:7px;height:7px;border-radius:50%;background:var(--line)}
+.lvl i.on{background:var(--good)}
+.timer{height:4px;background:var(--soft);border-radius:2px;margin-top:12px;overflow:hidden}
+.timer i{display:block;height:100%;width:0;background:var(--accent)}
+.timer.slow i{background:var(--warn)}
+.qzone{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:6px;padding-block:28px 12px}
+.q{font-family:var(--f-mono);font-weight:500;font-size:clamp(40px,9vw,76px);line-height:1.1;font-variant-numeric:tabular-nums;letter-spacing:-.02em;overflow-wrap:anywhere}
+.q.long{font-family:var(--f-body);font-size:clamp(20px,3.4vw,28px);font-weight:500;letter-spacing:0;max-width:30ch;line-height:1.3}
+.q.mid{font-size:clamp(28px,5.5vw,46px)}
+.q sup{font-size:.55em;vertical-align:.8em;line-height:0}
+.sub{color:var(--muted);font-size:14px}
+.azone{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;align-items:center;min-height:56px}
+.azone input{font-family:var(--f-mono);font-size:26px;width:min(260px,100%);padding:8px 14px;border:2px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);text-align:center}
+.azone input:focus{border-color:var(--accent);outline:none}
+.btn{border:1px solid var(--line);background:var(--surface);border-radius:10px;padding:10px 18px;font-weight:600}
+.btn.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.btn.good{border-color:var(--good);color:var(--good)}
+.btn.bad{border-color:var(--bad);color:var(--bad)}
+.btn kbd{font-family:var(--f-mono);font-size:11px;opacity:.7;margin-left:6px;border:1px solid currentColor;border-radius:4px;padding:0 4px}
+.btn.ghost{border-color:transparent;color:var(--muted);font-weight:500}
+.fb{min-height:64px;text-align:center;font-size:17px;display:flex;flex-direction:column;gap:4px;align-items:center;justify-content:center;margin-top:8px}
+.fb .verdict{font-weight:600}
+.fb.ok .verdict{color:var(--good)}
+.fb.slow .verdict{color:var(--warn)}
+.fb.ko .verdict{color:var(--bad)}
+.fb .ans{font-family:var(--f-mono);font-size:22px}
+.fb .note{color:var(--muted);font-size:13.5px;max-width:52ch}
+.fb .hint{color:var(--muted);font-size:12.5px}
+.empty{flex:1;display:flex;align-items:center;justify-content:center;color:var(--muted);text-align:center}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.stat{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.stat b{display:block;font-family:var(--f-mono);font-size:20px;font-weight:600;font-variant-numeric:tabular-nums}
+.stat span{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+@media (max-width:520px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.card{padding:16px 16px 22px}}
+.keys{font-size:12.5px;color:var(--muted);text-align:center}
+
+/* reference */
+.refnav{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:20px}
+.refnav a{color:var(--muted);text-decoration:none;border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:4px 11px;font-size:13px}
+.refnav a:hover{color:var(--accent);border-color:var(--accent)}
+.sheet{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:20px 22px;margin-bottom:18px;scroll-margin-top:16px}
+.sheet-h{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:baseline;justify-content:space-between;margin-bottom:14px}
+.sheet-h h2{font-size:22px}
+.sheet-h p{margin:2px 0 0;color:var(--muted);font-size:13.5px;max-width:70ch}
+.scroll{overflow-x:auto}
+table.mt{border-collapse:collapse;font-family:var(--f-mono);font-variant-numeric:tabular-nums;font-size:14px}
+table.mt th,table.mt td{width:40px;height:34px;text-align:center;border:1px solid var(--line)}
+table.mt th{color:var(--muted);font-weight:600;background:var(--soft)}
+table.mt td{cursor:pointer}
+table.mt td.sq{font-weight:600}
+table.mt td.cross{background:var(--soft)}
+table.mt td.same{background:var(--hl);color:var(--hl-ink);font-weight:600}
+.mtinfo{font-family:var(--f-mono);min-height:24px;margin:10px 0 0;font-size:14.5px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:6px}
+.tile{display:flex;justify-content:space-between;align-items:baseline;gap:8px;border:1px solid var(--line);border-radius:8px;padding:6px 10px;font-family:var(--f-mono);font-variant-numeric:tabular-nums}
+.tile .l{color:var(--muted)}
+.tile .r{font-weight:600}
+.tile.star{border-color:var(--hl);box-shadow:inset 3px 0 0 var(--hl)}
+.ptables{display:flex;flex-wrap:wrap;gap:16px}
+.pgrid{display:grid;grid-template-columns:repeat(10,30px);gap:2px;font-family:var(--f-mono);font-size:12px}
+.pgrid span{height:26px;display:flex;align-items:center;justify-content:center;border-radius:4px;color:var(--muted);opacity:.55}
+.pgrid span.p{background:var(--accent);color:var(--accent-ink);opacity:1;font-weight:600}
+.pgrid span.t{outline:1.5px dashed var(--bad);outline-offset:-2px;color:var(--bad);opacity:1;font-weight:600}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:13px;color:var(--muted);margin-top:12px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-1px;margin-right:5px}
+table.dt{border-collapse:collapse;width:100%;font-size:14.5px}
+table.dt th{text-align:left;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:600;padding:6px 10px;border-bottom:1px solid var(--line)}
+table.dt td{padding:7px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+table.dt td.m{font-family:var(--f-mono);font-variant-numeric:tabular-nums;white-space:nowrap}
+.cols2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:8px 28px}
+.fsec{font-family:var(--f-body);font-size:11px;letter-spacing:.09em;text-transform:uppercase;color:var(--accent);font-weight:600;margin:16px 0 6px}
+.fsec:first-child{margin-top:0}
+.fl{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:4px 16px;padding:7px 0;border-bottom:1px solid var(--line);font-size:14.5px}
+.fl .k{color:var(--muted)}
+.fl .v{font-family:var(--f-mono);font-size:14px;overflow-wrap:anywhere}
+@media (max-width:520px){.fl{grid-template-columns:1fr}}
+sup{line-height:0}
+
+/* method */
+.prose{max-width:72ch}
+.prose h2{font-size:22px;margin:26px 0 8px}
+.prose h2:first-child{margin-top:0}
+.prose p,.prose li{line-height:1.6}
+.prose ul{padding-left:20px}
+.callout{border:1px solid var(--line);border-left:4px solid var(--hl);background:var(--surface);border-radius:8px;padding:12px 16px;margin:14px 0}
+.tricks{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:10px;margin-top:10px}
+.trick{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+.trick b{display:block;margin-bottom:4px}
+.trick .ex{font-family:var(--f-mono);font-size:13.5px;color:var(--muted)}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+
+<div class="wrap">
+  <header>
+    <div class="brand">
+      <h1>Réflexes <span>GMAT</span></h1>
+      <p>Calcul mental, formules et identités à connaître dans les deux sens, sans réfléchir.</p>
+    </div>
+    <nav class="tabs" role="tablist">
+      <button role="tab" data-view="train" aria-selected="true">S'entraîner</button>
+      <button role="tab" data-view="ref" aria-selected="false">Fiches</button>
+      <button role="tab" data-view="method" aria-selected="false">Méthode</button>
+    </nav>
+  </header>
+
+  <section id="v-train">
+    <div class="train">
+      <aside class="rail">
+        <div>
+          <h3>Sens</h3>
+          <div class="seg" id="dirseg" style="margin-top:8px">
+            <button data-dir="both" aria-pressed="true">Les deux</button>
+            <button data-dir="fwd" aria-pressed="false">Calcul → résultat</button>
+            <button data-dir="rev" aria-pressed="false">Résultat → calcul</button>
+          </div>
+        </div>
+        <div id="deckgroups"></div>
+        <div class="quick">
+          <button class="chip" id="q-calc">Tout le calcul</button>
+          <button class="chip" id="q-form">Toutes les formules</button>
+          <button class="chip" id="q-none">Aucun</button>
+        </div>
+        <div class="quick">
+          <button class="chip danger" id="reset">Effacer ma progression</button>
+        </div>
+      </aside>
+
+      <div class="stage">
+        <div class="card" id="card"></div>
+        <div class="keys" id="keys"></div>
+        <div class="stats">
+          <div class="stat"><b id="s-n">0</b><span>Cartes</span></div>
+          <div class="stat"><b id="s-acc">–</b><span>Justes</span></div>
+          <div class="stat"><b id="s-time">–</b><span>Temps moyen</span></div>
+          <div class="stat"><b id="s-streak">0</b><span>Série</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="v-ref" hidden>
+    <nav class="refnav" id="refnav"></nav>
+    <div id="refbody"></div>
+  </section>
+
+  <section id="v-method" hidden>
+    <div class="prose">
+      <h2>Comment ça marche</h2>
+      <p>Chaque carte a un niveau de 0 à 5 (les points verts en haut à droite). Une réponse juste <b>et rapide</b> fait monter la carte d'un niveau. Juste mais lente, elle reste où elle est. Fausse, elle retombe à 0. Les cartes de bas niveau reviennent beaucoup plus souvent : tu passes ton temps sur ce que tu ne sais pas encore.</p>
+      <p>Un paquet est considéré <b>maîtrisé</b> quand ses cartes sont au niveau 3 ou plus (barre verte sous le nom du paquet). Ta progression reste dans ce navigateur.</p>
+      <div class="callout"><b>Objectif de vitesse.</b> Calcul mental : moins de 3 à 4 secondes. Formules : moins de 8 secondes. Une réponse juste en 10 secondes n'est pas encore un réflexe, c'est pour ça que la barre de temps passe à l'orange.</div>
+
+      <h2>Routine conseillée</h2>
+      <ul>
+        <li><b>10 à 15 minutes par jour</b>, idéalement en deux sessions courtes. La régularité compte plus que la durée.</li>
+        <li>Commence par <b>Tables 2–12</b> et <b>Carrés</b> en mode « Les deux ». Ajoute un paquet quand le précédent dépasse 80 % de maîtrise.</li>
+        <li>Ordre suggéré : tables → carrés → fractions → puissances & cubes → pourcentages → premiers → racines → factorielles. Ensuite les formules : nombres, algèbre, stats & problèmes, probas.</li>
+        <li>Avant d'attaquer un paquet, lis sa <b>fiche</b> 2 minutes et cherche les motifs : 64 = 2⁶ = 4³ = 8², les carrés qui finissent par 25, les premiers qui ne tombent que dans les colonnes 1, 3, 7, 9.</li>
+        <li>Le mode « Résultat → calcul » est celui qui fait gagner du temps à l'examen : reconnaître 221 = 13 × 17 ou 0,375 = 3/8 au premier coup d'œil.</li>
+      </ul>
+      <div class="callout"><b>Note GMAT Focus.</b> Depuis l'édition Focus, la section Quant ne contient plus de géométrie : arithmétique, algèbre et problèmes uniquement. Le paquet Géométrie est là pour la culture et les autres formats. Garde-le pour la fin.</div>
+
+      <h2>Saisie des réponses</h2>
+      <ul>
+        <li>Décimales avec point ou virgule. Pourcentages acceptés avec ou sans <span class="mono">%</span> quand la question le demande.</li>
+        <li>Fractions : <span class="mono">3/8</span>. Produits : <span class="mono">7x8</span>, <span class="mono">7*8</span> ou <span class="mono">7 8</span>.</li>
+        <li>Racines : tape <span class="mono">5r2</span> ou <span class="mono">5v2</span> pour 5√2.</li>
+        <li>Clavier : <span class="mono">Entrée</span> valide et passe à la suite, <span class="mono">Espace</span> retourne une carte formule, <span class="mono">1</span> / <span class="mono">2</span> pour « Je savais » / « À revoir », <span class="mono">P</span> / <span class="mono">C</span> pour premier / composé.</li>
+      </ul>
+
+      <h2>Astuces de calcul à automatiser</h2>
+      <div class="tricks">
+        <div class="trick"><b>Carré d'un nombre en 5</b>n5² = n × (n+1), suivi de 25<div class="ex">65² → 6 × 7 = 42 → 4225</div></div>
+        <div class="trick"><b>Carrés autour de 50</b>(50 + k)² = 2500 + 100k + k²<div class="ex">53² = 2500 + 300 + 9 = 2809</div></div>
+        <div class="trick"><b>Différence de carrés</b>(a − b)(a + b) = a² − b²<div class="ex">49 × 51 = 50² − 1 = 2499</div></div>
+        <div class="trick"><b>Carré suivant</b>(n + 1)² = n² + 2n + 1<div class="ex">31² = 900 + 60 + 1 = 961</div></div>
+        <div class="trick"><b>× 5, × 25, × 125</b>× 10 ÷ 2, × 100 ÷ 4, × 1000 ÷ 8<div class="ex">48 × 25 = 4800 ÷ 4 = 1200</div></div>
+        <div class="trick"><b>× 11 (deux chiffres)</b>On écarte les chiffres et on insère leur somme<div class="ex">63 × 11 = 693 ; 78 × 11 = 858</div></div>
+        <div class="trick"><b>× 9, × 99</b>× 10 − n, × 100 − n<div class="ex">37 × 99 = 3700 − 37 = 3663</div></div>
+        <div class="trick"><b>Pourcentages symétriques</b>x % de y = y % de x<div class="ex">16 % de 25 = 25 % de 16 = 4</div></div>
+        <div class="trick"><b>Diviser par un décimal</b>÷ 0,25 = × 4 ; ÷ 0,125 = × 8 ; ÷ 0,2 = × 5<div class="ex">7 ÷ 0,125 = 56</div></div>
+        <div class="trick"><b>Hausses successives</b>+a % puis +b % = a + b + ab/100<div class="ex">+20 % puis −10 % = +8 %</div></div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<script>
+(function(){
+"use strict";
+/* ---------- helpers ---------- */
+const SUP={"0":"⁰","1":"¹","2":"²","3":"³","4":"⁴","5":"⁵","6":"⁶","7":"⁷","8":"⁸","9":"⁹","-":"⁻"};
+const sup=n=>String(n).split("").map(c=>SUP[c]||c).join("");
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]));
+function fmt(x){ if(Number.isInteger(x)) return String(x); return String(+x.toFixed(6)); }
+function factor(n){ const f=[]; let m=n; for(let p=2;p*p<=m;p++){ let e=0; while(m%p===0){m/=p;e++;} if(e) f.push(p+(e>1?sup(e):"")); } if(m>1) f.push(String(m)); return f.join(" × "); }
+function sieve(N){ const s=new Array(N+1).fill(true); s[0]=s[1]=false; for(let i=2;i*i<=N;i++) if(s[i]) for(let j=i*i;j<=N;j+=i) s[j]=false; return s; }
+const IS=sieve(1100);
+function decRep(n,d){
+  const ip=Math.floor(n/d); let r=n%d; const seen={}; let dg=""; let i=0;
+  while(r!==0 && !(r in seen) && i<40){ seen[r]=dg.length; r*=10; dg+=Math.floor(r/d); r%=d; i++; }
+  if(r===0) return dg? ip+"."+dg : String(ip);
+  const st=seen[r], pre=dg.slice(0,st), rep=dg.slice(st);
+  let out=pre+rep; while(out.length-pre.length<Math.max(4,rep.length)) out+=rep;
+  return ip+"."+out+"…";
+}
+function pctStr(v){ return fmt(Math.round(v*10000)/100)+" %"; }
+
+/* ---------- decks ---------- */
+const DECKS=[], D={};
+function deck(id,name,group,target,blurb){ const d={id,name,group,target,blurb,cards:[]}; DECKS.push(d); D[id]=d; return d; }
+function card(d,c){ c.deck=d.id; d.cards.push(c); return c; }
+
+/* Tables 2–12 */
+const dm=deck("mult","Tables 2–12","calc",3,"Clique une case : tous les produits identiques s'allument, pour voir chaque résultat dans tous ses sens.");
+const prodPairs={};
+for(let a=2;a<=12;a++) for(let b=2;b<=12;b++){
+  card(dm,{id:`m${a}x${b}`,dir:"fwd",q:`${a} × ${b}`,kind:"num",val:a*b,tol:0,show:`${a*b}`});
+  card(dm,{id:`md${a*b}/${a}`,dir:"rev",q:`${a*b} ÷ ${a}`,kind:"num",val:b,tol:0,show:`${b}`,note:`${a} × ${b} = ${a*b}`});
+  (prodPairs[a*b]=prodPairs[a*b]||[]).push([a,b]);
+}
+Object.keys(prodPairs).map(Number).sort((x,y)=>x-y).forEach(n=>{
+  const ps=prodPairs[n].filter(([a,b])=>a<=b).map(([a,b])=>`${a} × ${b}`).join("  =  ");
+  card(dm,{id:`mp${n}`,dir:"rev",q:`${n} = ? × ?`,sub:"deux facteurs entre 2 et 12",kind:"pair",val:n,show:ps,qc:"mid"});
+});
+
+/* Tables 13–19 */
+const dm2=deck("mult2","Tables 13–19","calc",5,"Les « grandes tables » qui reviennent sans cesse (13 × 7 = 91, 17 × 3 = 51…).");
+for(let a=13;a<=19;a++) for(let b=2;b<=9;b++){
+  card(dm2,{id:`n${a}x${b}`,dir:"fwd",q:`${a} × ${b}`,kind:"num",val:a*b,tol:0,show:`${a*b}`});
+  card(dm2,{id:`n${b}x${a}`,dir:"fwd",q:`${b} × ${a}`,kind:"num",val:a*b,tol:0,show:`${a*b}`});
+  card(dm2,{id:`nd${a*b}/${a}`,dir:"rev",q:`${a*b} ÷ ${a}`,kind:"num",val:b,tol:0,show:`${b}`});
+  card(dm2,{id:`nd${a*b}/${b}`,dir:"rev",q:`${a*b} ÷ ${b}`,kind:"num",val:a,tol:0,show:`${a}`});
+}
+
+/* Squares */
+const SQ=[...Array(30).keys()].map(i=>i+1).concat([35,40,45,50,60,70,75,80,90,100]);
+const dsq=deck("sq","Carrés","calc",3,"De 1 à 30, puis les ronds utiles. Motif : 15² = 225, 25² = 625, 35² = 1225… (n × (n+1) suivi de 25).");
+SQ.forEach(n=>{
+  card(dsq,{id:`s${n}`,dir:"fwd",q:`${n}²`,kind:"num",val:n*n,tol:0,show:`${n*n}`});
+  card(dsq,{id:`sr${n}`,dir:"rev",q:`√${n*n}`,kind:"num",val:n,tol:0,show:`${n}`,note:`${n}² = ${n*n}`});
+});
+
+/* Cubes */
+const dcu=deck("cube","Cubes","calc",4,"De 1 à 12. À reconnaître aussi à l'envers : 343, 729, 1331, 1728.");
+for(let n=1;n<=12;n++){
+  card(dcu,{id:`c${n}`,dir:"fwd",q:`${n}³`,kind:"num",val:n**3,tol:0,show:`${n**3}`});
+  card(dcu,{id:`cr${n}`,dir:"rev",q:`∛${n**3}`,kind:"num",val:n,tol:0,show:`${n}`,note:`${n}³ = ${n**3}`});
+}
+
+/* Powers */
+const POW=[[2,2,12],[3,2,7],[4,2,5],[5,2,5],[6,2,4],[7,2,3],[8,2,4],[9,2,4],[11,2,3]];
+const dpw=deck("pow","Puissances","calc",4,"Puissances de 2 jusqu'à 2¹², de 3 jusqu'à 3⁷, etc. Les valeurs partagées sont surlignées : elles se reconnaissent sous plusieurs formes.");
+POW.forEach(([b,e0,e1])=>{ for(let e=e0;e<=e1;e++){
+  card(dpw,{id:`p${b}^${e}`,dir:"fwd",q:`${b}<sup>${e}</sup>`,kind:"num",val:b**e,tol:0,show:`${b**e}`});
+  card(dpw,{id:`pr${b}^${e}`,dir:"rev",q:`${b**e} = ${b}<sup>?</sup>`,kind:"num",val:e,tol:0,show:`${b}${sup(e)}`});
+}});
+for(let e=1;e<=4;e++){
+  const v=1/2**e;
+  card(dpw,{id:`pn2^-${e}`,dir:"fwd",q:`2<sup>−${e}</sup>`,sub:"fraction ou décimal",kind:"num",val:v,tol:1e-9,show:`1/${2**e} = ${fmt(v)}`});
+  card(dpw,{id:`pnr2^-${e}`,dir:"rev",q:`1/${2**e} = 2<sup>?</sup>`,kind:"num",val:-e,tol:0,show:`2${sup(-e)}`});
+}
+
+/* Primes */
+const dpr=deck("prime","Nombres premiers","calc",4,"Tous les premiers jusqu'à 300 en bleu. En pointillé rouge : les faux premiers qui piègent (91, 119, 221, 323…).");
+const TRAPS=[49,51,57,77,87,91,111,119,121,133,141,143,161,169,171,187,203,207,209,217,221,247,253,259,261,287,289,299,301,319,323,341,361,377,391,403,437,493,527,529,667,713,899,1001];
+const PRIMES=[]; for(let n=2;n<=450;n++) if(IS[n]) PRIMES.push(n);
+PRIMES.filter(p=>p>10).concat(TRAPS).forEach(n=>{
+  card(dpr,{id:`pq${n}`,dir:"fwd",q:`${n}`,sub:"premier ou composé ?",kind:"choice",val:IS[n],show:IS[n]?`${n} est premier`:`${n} = ${factor(n)}`});
+});
+PRIMES.filter(p=>p<300).forEach((p,i)=>{
+  const nx=PRIMES[i+1];
+  card(dpr,{id:`pn${p}`,dir:"rev",q:`${p} → ?`,sub:"premier suivant",kind:"num",val:nx,tol:0,show:`${nx}`});
+});
+[["Nombre de premiers inférieurs à 100",25],["Plus grand premier inférieur à 100",97],["Plus petit premier à 3 chiffres",101],["Seul nombre premier pair",2]].forEach(([q,v],i)=>
+  card(dpr,{id:`pf${i}`,dir:"fwd",q,qc:"long",kind:"num",val:v,tol:0,show:String(v)}));
+
+/* Fractions */
+const FR=[[1,2],[1,3],[2,3],[1,4],[3,4],[1,5],[2,5],[3,5],[4,5],[1,6],[5,6],[1,7],[2,7],[3,7],[1,8],[3,8],[5,8],[7,8],[1,9],[2,9],[4,9],[1,11],[2,11],[1,12],[5,12],[7,12],[1,16],[3,16],[1,20],[1,25],[1,40],[1,50],[3,2],[5,4],[4,3],[9,8]];
+const dfr=deck("frac","Fractions ↔ décimaux ↔ %","calc",4,"À lire dans les deux sens. Les huitièmes (0,125 · 0,375 · 0,625 · 0,875) et les septièmes (0,142857…) font gagner un temps fou.");
+FR.forEach(([n,d])=>{
+  const v=n/d, ds=decRep(n,d);
+  card(dfr,{id:`f${n}/${d}`,dir:"fwd",q:`${n}/${d}`,sub:"en décimal ou en %",kind:"num",val:v,tol:0.0011,show:`${ds} = ${pctStr(v)}`});
+  card(dfr,{id:`fr${n}/${d}`,dir:"rev",q:ds,sub:"en fraction (a/b)",kind:"frac",val:v,show:`${n}/${d}`,note:pctStr(v),qc:ds.length>7?"mid":""});
+});
+
+/* Roots */
+const drt=deck("root","Racines","calc",5,"Valeurs approchées à connaître par cœur et simplifications (√50 = 5√2). Tape « r » pour √ : 5r2.");
+[[2,1.414],[3,1.732],[5,2.236],[6,2.449],[7,2.646],[8,2.828],[10,3.162]].forEach(([n,v])=>{
+  card(drt,{id:`ra${n}`,dir:"fwd",q:`√${n}`,sub:"≈ ? (3 décimales)",kind:"num",val:v,tol:0.006,show:`≈ ${v}`});
+  card(drt,{id:`rar${n}`,dir:"rev",q:`√? ≈ ${v}`,kind:"num",val:n,tol:0,show:`√${n}`});
+});
+card(drt,{id:"rc2",dir:"fwd",q:"∛2",sub:"≈ ?",kind:"num",val:1.26,tol:0.01,show:"≈ 1.26"});
+card(drt,{id:"rc3",dir:"fwd",q:"∛3",sub:"≈ ?",kind:"num",val:1.442,tol:0.01,show:"≈ 1.44"});
+card(drt,{id:"rpi",dir:"fwd",q:"π",sub:"≈ ?",kind:"num",val:3.1416,tol:0.002,show:"≈ 3.14 (ou 22/7)"});
+const SIMP=[8,12,18,20,24,27,28,32,45,48,50,54,63,72,75,80,98,108,125,128,147,150,200,300];
+const ROOTSIMP=[];
+SIMP.forEach(N=>{
+  let k=1; for(let i=2;i*i<=N;i++) if(N%(i*i)===0) k=i;
+  const m=N/(k*k), s=`${k}√${m}`; ROOTSIMP.push([N,s]);
+  card(drt,{id:`rs${N}`,dir:"fwd",q:`√${N}`,sub:"simplifier (tape 5r2 pour 5√2)",kind:"str",accept:[s],show:s});
+  card(drt,{id:`rsr${N}`,dir:"rev",q:s,sub:"= √ ?",kind:"num",val:N,tol:0,show:`√${N}`});
+});
+[["∛16","2∛2"],["∛54","3∛2"],["∛24","2∛3"],["∛81","3∛3"],["∛128","4∛2"],["∛250","5∛2"]].forEach(([q,a],i)=>
+  card(drt,{id:`rcs${i}`,dir:"fwd",q,sub:"simplifier",kind:"flash",show:a}));
+[[0.001,0.1],[0.008,0.2],[0.027,0.3],[0.125,0.5]].forEach(([x,v],i)=>
+  card(drt,{id:`rcd${i}`,dir:"rev",q:`∛${x}`,kind:"num",val:v,tol:1e-9,show:String(v)}));
+
+/* Factorials & combinations */
+const dfa=deck("fact","Factorielles & combinaisons","calc",4,"n! jusqu'à 10!, et les C(n,k) qui reviennent en dénombrement.");
+const F=[1]; for(let i=1;i<=10;i++) F[i]=F[i-1]*i;
+for(let n=0;n<=10;n++){
+  card(dfa,{id:`fa${n}`,dir:"fwd",q:`${n}!`,kind:"num",val:F[n],tol:0,show:String(F[n])});
+  if(n>=3) card(dfa,{id:`far${n}`,dir:"rev",q:`${F[n]} = ?!`,kind:"num",val:n,tol:0,show:`${n}!`});
+}
+const C=(n,k)=>F[n]/(F[k]*F[n-k]);
+const COMB=[[4,2],[5,2],[5,3],[6,2],[6,3],[7,2],[7,3],[8,2],[8,3],[8,4],[9,2],[9,3],[10,2],[10,3],[10,5]];
+COMB.forEach(([n,k])=>card(dfa,{id:`co${n}_${k}`,dir:"fwd",q:`C(${n},${k})`,sub:"combinaisons",kind:"num",val:C(n,k),tol:0,show:String(C(n,k)),note:`${n}! / (${k}! × ${n-k}!)`}));
+[[5,2],[6,3],[10,2],[8,3]].forEach(([n,k])=>{const v=F[n]/F[n-k]; card(dfa,{id:`pe${n}_${k}`,dir:"fwd",q:`P(${n},${k})`,sub:"arrangements (ordre compte)",kind:"num",val:v,tol:0,show:String(v),note:`${n}! / ${n-k}!`});});
+[[10,2],[15,3],[20,4],[35,3],[56,3],[120,3],[252,5]].forEach(([v,k],i)=>{
+  const n=[...Array(11).keys()].find(n=>n>=k&&C(n,k)===v);
+  card(dfa,{id:`cor${i}`,dir:"rev",q:`C(?,${k}) = ${v}`,kind:"num",val:n,tol:0,show:`C(${n},${k})`});
+});
+
+/* Percentages */
+const dpc=deck("pct","Pourcentages","calc",6,"Coefficients multiplicateurs, hausses et baisses successives, retours au point de départ.");
+[
+ ["+20 % → multiplier par ?",1.2,"× 1.2"],["−15 % → multiplier par ?",0.85,"× 0.85"],["−8 % → multiplier par ?",0.92,"× 0.92"],
+ ["× 1.15 → variation en % ?",15,"+15 %",1],["× 0.7 → variation en % ?",-30,"−30 %",1,"avec le signe"],
+ ["+25 % puis −?% pour revenir au départ",20,"−20 %  (1.25 × 0.8 = 1)",1],["+50 % puis −?% pour revenir",33.33,"−33.3 %  (1.5 × 2/3 = 1)",1],
+ ["−20 % puis +?% pour revenir",25,"+25 %  (0.8 × 1.25 = 1)",1],["−50 % puis +?% pour revenir",100,"+100 %",1],
+ ["+10 % puis +10 % = ?%",21,"+21 %  (1.1² = 1.21)",1],["+20 % puis −20 % = ?%",-4,"−4 %  (1.2 × 0.8 = 0.96)",1,"avec le signe"],
+ ["+30 % puis −30 % = ?%",-9,"−9 %  (−x²/100)",1,"avec le signe"],["Doubler = +?%",100,"+100 %",1],["Tripler = +?%",200,"+200 %",1],
+ ["Augmenter de 300 % → multiplier par ?",4,"× 4"],["15 % de 80",12,"12"],["16 % de 25",4,"4  (= 25 % de 16)"],
+ ["12.5 % de 64",8,"8  (1/8 de 64)"],["37.5 % de 48",18,"18  (3/8 de 48)"],["Après −20 %, le prix vaut 80. Prix initial ?",100,"100"],
+ ["Après +25 %, le prix vaut 150. Prix initial ?",120,"120"],["x = y + 25 %. y est inférieur à x de ?%",20,"20 %",1],
+ ["De 40 à 50 : variation en %",25,"+25 %",1],["De 50 à 40 : variation en %",-20,"−20 %",1,"avec le signe"]
+].forEach(([q,v,s,pct,sub],i)=>card(dpc,{id:`pc${i}`,dir:"fwd",q,qc:"long",sub,kind:"num",val:v,tol:Math.abs(v-33.33)<0.01?0.4:1e-9,pct:!!pct,show:s}));
+
+/* Decimals */
+const dde=deck("dec","Décimaux pièges","calc",4,"Les carrés, cubes et inverses de décimaux où l'on se trompe de virgule.");
+[["0.5²",0.25],["0.3²",0.09],["0.9²",0.81],["1.1²",1.21],["1.2²",1.44],["1.5²",2.25],["2.5²",6.25],["0.2³",0.008],["0.1³",0.001],["√0.25",0.5],["√0.09",0.3],["√0.81",0.9],["√0.0016",0.04],["1 ÷ 0.25",4],["1 ÷ 0.125",8],["1 ÷ 0.2",5],["1 ÷ 0.04",25],["0.6 ÷ 0.03",20],["0.25 × 0.4",0.1],["0.04 × 0.5",0.02]]
+ .forEach(([q,v],i)=>card(dde,{id:`de${i}`,dir:/÷|√/.test(q)?"rev":"fwd",q,qc:"mid",kind:"num",val:v,tol:1e-9,show:String(v)}));
+
+/* ---------- formula decks ---------- */
+function formulas(d,list){
+  let sec="", i=0;
+  d.ref=[];
+  list.forEach(e=>{
+    if(!Array.isArray(e) && e.s){ sec=e.s; d.ref.push({sec}); return; }
+    if(!Array.isArray(e)){ // custom numeric card
+      const id=`${d.id}-n${i++}`;
+      card(d,Object.assign({id,dir:"fwd",qc:"long",kind:"num",tol:1e-9},e));
+      d.ref.push({k:e.q,v:e.show}); return;
+    }
+    const [front,back,rev]=e, id=`${d.id}-${i++}`;
+    card(d,{id,dir:"fwd",q:front,qc:"long",kind:"flash",show:back,sec});
+    if(rev===true) card(d,{id:id+"r",dir:"rev",q:back,qc:"long",sub:"de quoi s'agit-il ?",kind:"flash",show:front,sec});
+    else if(Array.isArray(rev)) card(d,{id:id+"r",dir:"rev",q:rev[0],qc:"long",kind:"flash",show:rev[1],sec});
+    d.ref.push({k:front,v:back});
+  });
+}
+
+/* Identités remarquables : les 3 de base + cas particuliers, dans les deux sens */
+const did=deck("idr","Identités remarquables","form",5,"Les 3 identités de base, leurs cas particuliers et les identités de degré 3, à développer et à factoriser au premier coup d'œil. Motif : (x ± k)² = x² ± 2kx + k² et x² − k² = (x − k)(x + k).");
+did.ref=[];
+const DEV="développer", FAC="factoriser";
+[
+ {s:"Les 3 identités de base"},
+ ["(a + b)²","a² + 2ab + b²",DEV,"Carré d'une somme · square of a sum"],
+ ["(a − b)²","a² − 2ab + b²",DEV,"Carré d'une différence · square of a difference"],
+ ["(a + b)(a − b)","a² − b²",DEV,"Différence de deux carrés · difference of squares"],
+ {s:`Carrés · <span style="text-transform:none;letter-spacing:0">(x ± k)² = x² ± 2kx + k²</span>`},
+ ["(x + 1)²","x² + 2x + 1",DEV],
+ ["(x − 1)²","x² − 2x + 1",DEV],
+ ["(x + 2)²","x² + 4x + 4",DEV],
+ ["(x − 2)²","x² − 4x + 4",DEV],
+ ["(x + 3)²","x² + 6x + 9",DEV],
+ ["(x − 3)²","x² − 6x + 9",DEV],
+ ["(2x + 1)²","4x² + 4x + 1",DEV,"(2x)² = 4x², pas 2x²"],
+ ["(2x − 1)²","4x² − 4x + 1",DEV,"(2x)² = 4x², pas 2x²"],
+ {s:`Différences de carrés · <span style="text-transform:none;letter-spacing:0">x² − k² = (x − k)(x + k)</span>`},
+ ["x² − 1","(x − 1)(x + 1)",FAC],
+ ["x² − 4","(x − 2)(x + 2)",FAC],
+ ["x² − 9","(x − 3)(x + 3)",FAC],
+ ["x² − 16","(x − 4)(x + 4)",FAC],
+ {s:"Degré 3 · cubes"},
+ ["(a + b)³","a³ + 3a²b + 3ab² + b³",DEV,"Cube d'une somme · cube of a sum"],
+ ["(a − b)³","a³ − 3a²b + 3ab² − b³",DEV,"Cube d'une différence · cube of a difference (signes alternés)"],
+ ["a³ + b³","(a + b)(a² − ab + b²)",FAC,"Somme de deux cubes · sum of cubes (signes : même, opposé, toujours +)"],
+ ["a³ − b³","(a − b)(a² + ab + b²)",FAC,"Différence de deux cubes · difference of cubes (signes : même, opposé, toujours +)"]
+].forEach((e,i)=>{
+  if(e.s){ did.ref.push({sec:e.s}); return; }
+  const [front,back,op,note]=e, inv=op===DEV?FAC:DEV;
+  card(did,{id:`idr-${i}`,dir:"fwd",q:front,qc:"mid",sub:op,kind:"flash",show:back,note});
+  card(did,{id:`idr-${i}r`,dir:"rev",q:back,qc:"mid",sub:inv,kind:"flash",show:front,note});
+  did.ref.push({k:front,v:back+(note&&note.includes("·")?`  <span style="color:var(--muted);font-family:var(--f-body);font-size:12.5px">(${note})</span>`:"")});
+});
+
+const dal=deck("alg","Algèbre","form",8,"Identités remarquables dans les deux sens (développer et factoriser), règles des puissances, équations, suites.");
+formulas(dal,[
+ {s:"Identités remarquables"},
+ ["(a + b)²","a² + 2ab + b²",["a² + 2ab + b² = ?","(a + b)²"]],
+ ["(a − b)²","a² − 2ab + b²",["a² − 2ab + b² = ?","(a − b)²"]],
+ ["(a + b)(a − b)","a² − b²",["a² − b² = ?","(a + b)(a − b)"]],
+ ["(a + b)³","a³ + 3a²b + 3ab² + b³"],
+ ["(a − b)³","a³ − 3a²b + 3ab² − b³"],
+ ["a³ + b³","(a + b)(a² − ab + b²)",true],
+ ["a³ − b³","(a − b)(a² + ab + b²)",true],
+ ["(a + b)² − (a − b)²","4ab"],
+ ["(a + b)² + (a − b)²","2(a² + b²)"],
+ ["x² + 1/x²","(x + 1/x)² − 2"],
+ ["x⁴ − y⁴","(x² + y²)(x + y)(x − y)",true],
+ {s:"Puissances et racines"},
+ ["aᵐ × aⁿ","aᵐ⁺ⁿ"],
+ ["aᵐ ÷ aⁿ","aᵐ⁻ⁿ"],
+ ["(aᵐ)ⁿ","aᵐⁿ"],
+ ["aⁿ × bⁿ","(ab)ⁿ",true],
+ ["a⁰","1 (si a ≠ 0)"],
+ ["a⁻ⁿ","1 / aⁿ",true],
+ ["a<sup>m/n</sup>","ⁿ√(aᵐ) = (ⁿ√a)ᵐ",true],
+ ["√a × √b","√(ab)",true],
+ ["√(a + b) = √a + √b ?","Faux. √(9 + 16) = 5, pas 7"],
+ ["1 / √a (rationaliser)","√a / a"],
+ ["1 / (√a − √b)","(√a + √b) / (a − b)"],
+ ["Si 0 < x < 1 : ordonner x, x², x³, √x","x³ < x² < x < √x"],
+ ["Si −1 < x < 0 : comparer x, x², x³","x < x³ < 0 < x²"],
+ ["Si x > 1 : ordonner x, x², √x, 1/x","1/x < √x < x < x²"],
+ {s:"Équations et inéquations"},
+ ["Solutions de ax² + bx + c = 0","x = (−b ± √(b² − 4ac)) / 2a"],
+ ["Somme et produit des racines de ax² + bx + c","somme = −b/a ; produit = c/a"],
+ ["Discriminant Δ = b² − 4ac","Δ > 0 : 2 racines ; Δ = 0 : 1 ; Δ < 0 : aucune"],
+ ["|x| < a","−a < x < a",true],
+ ["|x| > a","x > a ou x < −a",true],
+ ["Multiplier une inéquation par un négatif","on inverse le sens"],
+ ["√(x²)","|x|"],
+ {s:"Suites et sommes"},
+ ["Terme n d'une suite arithmétique","aₙ = a₁ + (n − 1)d",true],
+ ["Somme d'une suite arithmétique","n × (a₁ + aₙ) / 2",true],
+ ["Terme n d'une suite géométrique","aₙ = a₁ × rⁿ⁻¹",true],
+ ["1 + 2 + … + n","n(n + 1) / 2",true],
+ ["Somme des n premiers impairs","n²",true],
+ ["Somme des n premiers pairs","n(n + 1)"],
+ {q:"1 + 2 + … + 100",val:5050,show:"5050"},
+ {q:"1 + 3 + 5 + … + 19 (10 impairs)",val:100,show:"100 = 10²"},
+ {q:"Nombre d'entiers de 15 à 85 inclus",val:71,show:"71 = 85 − 15 + 1"},
+ ["Nombre d'entiers de a à b inclus","b − a + 1"],
+ ["Nombre de multiples de k entre deux multiples inclus","(dernier − premier) / k + 1"],
+ {s:"Repère"},
+ ["Pente entre (x₁, y₁) et (x₂, y₂)","m = (y₂ − y₁) / (x₂ − x₁)",true],
+ ["Équation d'une droite","y = mx + b (b : ordonnée à l'origine)"],
+ ["Pentes de deux droites perpendiculaires","m₁ × m₂ = −1"],
+ ["Distance entre deux points","√((x₂ − x₁)² + (y₂ − y₁)²)",true],
+ ["Milieu de deux points","((x₁ + x₂)/2 ; (y₁ + y₂)/2)"]
+]);
+
+const dnb=deck("nb","Propriétés des nombres","form",6,"Divisibilité, parité, diviseurs, PGCD/PPCM, chiffre des unités, zéros finaux.");
+formulas(dnb,[
+ {s:"Divisibilité"},
+ ["Divisible par 3 ou par 9","somme des chiffres divisible par 3 ou 9"],
+ ["Divisible par 4","les 2 derniers chiffres divisibles par 4"],
+ ["Divisible par 8","les 3 derniers chiffres divisibles par 8"],
+ ["Divisible par 6","divisible par 2 et par 3"],
+ ["Divisible par 11","somme alternée des chiffres (+ − + …) divisible par 11"],
+ ["Division euclidienne","dividende = diviseur × quotient + reste, 0 ≤ reste < diviseur"],
+ {s:"Parité et entiers consécutifs"},
+ ["pair ± impair","impair"],
+ ["impair ± impair","pair"],
+ ["impair × impair","impair (un seul facteur pair suffit à rendre pair)"],
+ ["Produit de n entiers consécutifs","divisible par n!"],
+ ["Somme de n entiers consécutifs","divisible par n si n est impair"],
+ {s:"Diviseurs, PGCD, PPCM"},
+ ["Nombre de diviseurs de pᵃ × qᵇ × rᶜ","(a + 1)(b + 1)(c + 1)",true],
+ ["PGCD(a, b) × PPCM(a, b)","a × b",true],
+ ["Carré parfait","nombre impair de diviseurs ; exposants pairs dans la décomposition"],
+ {q:"Nombre de diviseurs de 72",val:12,show:"12  (2³ × 3² → 4 × 3)"},
+ {q:"Nombre de diviseurs de 360",val:24,show:"24  (2³ × 3² × 5 → 4 × 3 × 2)"},
+ {q:"Nombre de diviseurs de 100",val:9,show:"9  (2² × 5² → 3 × 3)"},
+ {q:"Nombre de diviseurs de 48",val:10,show:"10  (2⁴ × 3 → 5 × 2)"},
+ {q:"PPCM de 12 et 18",val:36,show:"36  (PGCD = 6 ; 12 × 18 / 6)"},
+ {q:"Nombre de multiples de 7 entre 1 et 100",val:14,show:"14  (7 × 14 = 98)"},
+ ["Décomposer 360","2³ × 3² × 5",true],
+ ["Décomposer 1001","7 × 11 × 13",true],
+ ["Décomposer 144","2⁴ × 3²",true],
+ ["Décomposer 210","2 × 3 × 5 × 7",true],
+ ["Décomposer 252","2² × 3² × 7",true],
+ {s:"Chiffre des unités"},
+ ["Cycle des unités de 2ⁿ","2, 4, 8, 6 (période 4)"],
+ ["Cycle des unités de 3ⁿ","3, 9, 7, 1 (période 4)"],
+ ["Cycle des unités de 7ⁿ","7, 9, 3, 1 (période 4)"],
+ ["Cycle des unités de 8ⁿ","8, 4, 2, 6 (période 4)"],
+ ["Cycle des unités de 4ⁿ et 9ⁿ","4, 6 et 9, 1 (période 2) ; 0, 1, 5, 6 ne changent pas"],
+ {q:"Chiffre des unités de 7²³",val:3,show:"3  (23 = 4×5 + 3 → 3ᵉ du cycle 7, 9, 3, 1)"},
+ {q:"Chiffre des unités de 3¹⁵",val:7,show:"7  (15 mod 4 = 3)"},
+ {q:"Chiffre des unités de 2¹⁰",val:4,show:"4  (10 mod 4 = 2)"},
+ {q:"Chiffre des unités de 8⁷",val:2,show:"2  (7 mod 4 = 3)"},
+ {s:"Zéros finaux"},
+ ["Nombre de zéros à la fin de n!","⌊n/5⌋ + ⌊n/25⌋ + ⌊n/125⌋ + …"],
+ {q:"Nombre de zéros à la fin de 25!",val:6,show:"6  (5 + 1)"},
+ {q:"Nombre de zéros à la fin de 100!",val:24,show:"24  (20 + 4)"}
+]);
+
+const dst=deck("stats","Stats & problèmes","form",8,"Moyennes, écart-type, vitesses, travail combiné, intérêts, mélanges, ensembles.");
+formulas(dst,[
+ {s:"Statistiques"},
+ ["Moyenne","somme / effectif (donc somme = moyenne × n)"],
+ ["Moyenne pondérée","Σ(poids × valeur) / Σ poids"],
+ ["Médiane","valeur centrale (n impair) ; moyenne des 2 centrales (n pair)"],
+ ["Ensemble régulièrement espacé","moyenne = médiane = (premier + dernier) / 2"],
+ ["On ajoute k à toutes les valeurs","moyenne + k ; écart-type inchangé"],
+ ["On multiplie toutes les valeurs par k","moyenne × k ; écart-type × |k|"],
+ ["Écart-type nul","toutes les valeurs sont égales"],
+ ["Étendue","max − min"],
+ {q:"Moyenne de 5 nombres = 12. Leur somme ?",val:60,show:"60"},
+ {q:"Moyenne des entiers de 1 à 99",val:50,show:"50  ((1 + 99) / 2)"},
+ {s:"Vitesses et travail"},
+ ["Distance","vitesse × temps",true],
+ ["Vitesse moyenne aller-retour à a et b","2ab / (a + b) (moyenne harmonique)",true],
+ ["Deux mobiles face à face","ils se rapprochent à a + b ; même sens : a − b"],
+ ["A fait le travail en a h, B en b h : ensemble ?","ab / (a + b) heures (1/a + 1/b = 1/T)",true],
+ {q:"Aller à 60 km/h, retour à 40 km/h : vitesse moyenne ?",val:48,show:"48  (2 × 60 × 40 / 100)"},
+ {q:"A seul : 3 h. B seul : 6 h. Ensemble : ? h",val:2,show:"2  (18 / 9)"},
+ {q:"A seul : 4 h. B seul : 12 h. Ensemble : ? h",val:3,show:"3  (48 / 16)"},
+ {s:"Finance et pourcentages"},
+ ["Intérêt simple","I = P × r × t",true],
+ ["Intérêt composé","A = P(1 + r/n)ⁿᵗ",true],
+ ["Variation en %","(nouveau − ancien) / ancien × 100"],
+ ["+a % puis +b %","a + b + ab/100 (en %)"],
+ ["+x % puis −x %","−x²/100 % (toujours une baisse)"],
+ ["Profit","prix de vente − coût ; marge souvent en % du coût"],
+ {s:"Mélanges, ratios, ensembles"},
+ ["Mélange de deux solutions","c₁v₁ + c₂v₂ = c(v₁ + v₂)"],
+ ["Ratio a : b","parts a/(a + b) et b/(a + b)"],
+ ["Deux ensembles","Total = A + B − les deux + aucun",true],
+ ["Trois ensembles","Total = A + B + C − (exactement 2) − 2 × (les 3) + aucun"],
+ ["Trois ensembles (formule des chevauchements)","Total = A + B + C − (A∩B + A∩C + B∩C) + A∩B∩C + aucun"]
+]);
+
+const dpb=deck("proba","Probabilités & dénombrement","form",8,"Règles de base, permutations, combinaisons, cas classiques.");
+formulas(dpb,[
+ {s:"Probabilités"},
+ ["P(non A)","1 − P(A)"],
+ ["P(A ou B)","P(A) + P(B) − P(A et B)",true],
+ ["P(A et B), A et B indépendants","P(A) × P(B)",true],
+ ["P(A ou B), A et B incompatibles","P(A) + P(B)"],
+ ["P(A | B)","P(A et B) / P(B)",true],
+ ["P(au moins un)","1 − P(aucun)",true],
+ ["P(k piles en n lancers)","C(n, k) / 2ⁿ",true],
+ {q:"P(au moins un pile en 3 lancers)",sub:"fraction ou décimal",val:7/8,tol:0.002,show:"7/8  (1 − 1/8)"},
+ {q:"Deux dés : P(somme = 7)",sub:"fraction ou décimal",val:1/6,tol:0.002,show:"1/6  (6 cas sur 36)"},
+ {q:"Deux dés : nombre d'issues",val:36,show:"36"},
+ {s:"Dénombrement"},
+ ["Permutations de n objets","n!",true],
+ ["Arrangements de k parmi n (ordre compte)","n! / (n − k)!",true],
+ ["Combinaisons de k parmi n (ordre ne compte pas)","n! / (k! (n − k)!)",true],
+ ["C(n, k) = ?","C(n, n − k)"],
+ ["Anagrammes avec lettres répétées","n! / (a! × b! × …)",true],
+ ["n personnes autour d'une table ronde","(n − 1)!",true],
+ ["Nombre de sous-ensembles d'un ensemble à n éléments","2ⁿ",true],
+ ["Poignées de main entre n personnes","n(n − 1) / 2 = C(n, 2)",true],
+ ["Diagonales d'un polygone à n côtés","n(n − 3) / 2",true],
+ {q:"Poignées de main entre 10 personnes",val:45,show:"45"},
+ {q:"Anagrammes de LEVEL",val:30,show:"30  (5! / (2! × 2!))"},
+ {q:"6 personnes autour d'une table ronde",val:120,show:"120  (5!)"},
+ {q:"Sous-ensembles d'un ensemble à 5 éléments",val:32,show:"32  (2⁵)"}
+]);
+
+const dge=deck("geo","Géométrie (hors Focus)","form",8,"Retirée du GMAT Focus Edition. Périmètres, aires, volumes, triangles spéciaux, triplets.");
+formulas(dge,[
+ {s:"Cercles et solides ronds"},
+ ["Périmètre du cercle","2πr = πd",true],
+ ["Aire du disque","πr²",true],
+ ["Longueur d'arc (angle θ en degrés)","(θ/360) × 2πr"],
+ ["Aire d'un secteur","(θ/360) × πr²"],
+ ["Volume de la sphère","4/3 πr³",true],
+ ["Surface de la sphère","4πr²",true],
+ ["Volume du cylindre","πr²h",true],
+ ["Surface totale du cylindre","2πr² + 2πrh"],
+ ["Volume du cône","1/3 πr²h",true],
+ {s:"Polyèdres"},
+ ["Volume d'une pyramide","1/3 × aire de base × h",true],
+ ["Pavé : volume ; surface","lLh ; 2(lL + lh + Lh)"],
+ ["Diagonale d'un pavé","√(l² + L² + h²)",true],
+ ["Cube d'arête a : diagonale de face ; diagonale","a√2 ; a√3"],
+ {s:"Triangles"},
+ ["Pythagore","a² + b² = c²"],
+ ["Triangle 30-60-90 : rapports des côtés","x : x√3 : 2x",true],
+ ["Triangle 45-45-90 : rapports des côtés","x : x : x√2",true],
+ ["Triangle équilatéral de côté a : hauteur ; aire","a√3/2 ; a²√3/4"],
+ ["Inégalité triangulaire","|a − b| < c < a + b"],
+ ["Triangles semblables de rapport k","longueurs × k ; aires × k² ; volumes × k³"],
+ {q:"Triplet 3 – 4 – ?",val:5,show:"5"},
+ {q:"Triplet 5 – 12 – ?",val:13,show:"13"},
+ {q:"Triplet 8 – 15 – ?",val:17,show:"17"},
+ {q:"Triplet 7 – 24 – ?",val:25,show:"25"},
+ {q:"Triplet 9 – 40 – ?",val:41,show:"41"},
+ {q:"Triplet 20 – 21 – ?",val:29,show:"29"},
+ {q:"Hypoténuse 13, un côté 5 : l'autre côté ?",val:12,show:"12",dir:"rev"},
+ {q:"Hypoténuse 17, un côté 8 : l'autre côté ?",val:15,show:"15",dir:"rev"},
+ {q:"Hypoténuse 25, un côté 24 : l'autre côté ?",val:7,show:"7",dir:"rev"},
+ {s:"Quadrilatères et polygones"},
+ ["Aire du trapèze","(B + b) × h / 2",true],
+ ["Aire du losange","d₁ × d₂ / 2"],
+ ["Diagonale du carré de côté a ; aire via la diagonale","a√2 ; d²/2"],
+ ["Somme des angles d'un polygone à n côtés","(n − 2) × 180°",true],
+ ["Angle au centre et angle inscrit","angle inscrit = ½ angle au centre ; triangle inscrit sur un diamètre = rectangle"],
+ {q:"Angle intérieur d'un hexagone régulier",val:120,show:"120°"},
+ {q:"Angle intérieur d'un pentagone régulier",val:108,show:"108°"},
+ {q:"Angle intérieur d'un octogone régulier",val:135,show:"135°"},
+ {q:"Diagonales d'un hexagone",val:9,show:"9  (6 × 3 / 2)"}
+]);
+
+/* ---------- state ---------- */
+const KEY="gmat-reflexes-v1";
+let store={prog:{},sel:["mult","sq"],dir:"both"};
+try{ const raw=localStorage.getItem(KEY); if(raw){ const o=JSON.parse(raw); if(o&&o.prog) store=Object.assign(store,o); } }catch(e){}
+function save(){ try{ localStorage.setItem(KEY,JSON.stringify(store)); }catch(e){} }
+const prog=id=>store.prog[id]||(store.prog[id]={b:0,n:0});
+
+const session={n:0,ok:0,tSum:0,tN:0,streak:0};
+let cur=null, phase="idle", t0=0, raf=0, adv=0, recent=[];
+
+/* ---------- rail ---------- */
+const GROUPS=[["calc","Calcul mental"],["form","Formules & réflexes"]];
+function renderRail(){
+  const box=$("#deckgroups"); box.innerHTML="";
+  GROUPS.forEach(([g,label])=>{
+    const wrap=document.createElement("div");
+    wrap.innerHTML=`<h3>${label}</h3>`;
+    const list=document.createElement("div"); list.className="decks"; list.style.marginTop="6px";
+    DECKS.filter(d=>d.group===g).forEach(d=>{
+      const row=document.createElement("label"); row.className="deck";
+      row.innerHTML=`<input type="checkbox" id="dk-${d.id}" ${store.sel.includes(d.id)?"checked":""}><span class="nm">${d.name}</span><span class="ct" id="ct-${d.id}"></span><span class="bar"><i id="bar-${d.id}"></i></span>`;
+      row.querySelector("input").addEventListener("change",e=>{
+        store.sel=store.sel.filter(x=>x!==d.id); if(e.target.checked) store.sel.push(d.id);
+        save(); next(true);
+      });
+      list.appendChild(row);
+    });
+    wrap.appendChild(list); box.appendChild(wrap);
+  });
+  updateMastery();
+}
+function deckCards(d){ return d.cards.filter(c=>store.dir==="both"||c.dir===store.dir); }
+function updateMastery(){
+  DECKS.forEach(d=>{
+    const cs=deckCards(d), m=cs.filter(c=>(store.prog[c.id]||{}).b>=3).length;
+    const ct=$("#ct-"+d.id), bar=$("#bar-"+d.id);
+    if(ct) ct.textContent=cs.length?`${m}/${cs.length}`:"–";
+    if(bar) bar.style.width=cs.length?(100*m/cs.length)+"%":"0";
+  });
+}
+document.querySelectorAll("#dirseg button").forEach(b=>b.addEventListener("click",()=>{
+  store.dir=b.dataset.dir; save();
+  document.querySelectorAll("#dirseg button").forEach(x=>x.setAttribute("aria-pressed",x===b));
+  updateMastery(); next(true);
+}));
+function setSel(ids){ store.sel=ids; save(); DECKS.forEach(d=>{const i=$("#dk-"+d.id); if(i) i.checked=ids.includes(d.id);}); next(true); }
+$("#q-calc").onclick=()=>setSel(DECKS.filter(d=>d.group==="calc").map(d=>d.id));
+$("#q-form").onclick=()=>setSel(DECKS.filter(d=>d.group==="form").map(d=>d.id));
+$("#q-none").onclick=()=>setSel([]);
+let resetArm=0;
+$("#reset").onclick=e=>{
+  const b=e.currentTarget;
+  if(!resetArm){ resetArm=setTimeout(()=>{resetArm=0;b.textContent="Effacer ma progression";},3000); b.textContent="Cliquer encore pour confirmer"; return; }
+  clearTimeout(resetArm); resetArm=0; store.prog={}; save(); b.textContent="Progression effacée"; updateMastery(); next(true);
+  setTimeout(()=>b.textContent="Effacer ma progression",2000);
+};
+document.querySelectorAll("#dirseg button").forEach(x=>x.setAttribute("aria-pressed",x.dataset.dir===store.dir));
+
+/* ---------- picking ---------- */
+const W=[10,6,3.5,1.6,0.7,0.3];
+function pick(){
+  const pool=[]; DECKS.forEach(d=>{ if(store.sel.includes(d.id)) pool.push(...deckCards(d)); });
+  if(!pool.length) return null;
+  const cand=pool.length>4?pool.filter(c=>!recent.includes(c.id)):pool;
+  let tot=0; const w=cand.map(c=>{ const p=store.prog[c.id]; const x=p?W[p.b]:7; tot+=x; return x; });
+  let r=Math.random()*tot; for(let i=0;i<cand.length;i++){ r-=w[i]; if(r<=0) return cand[i]; }
+  return cand[cand.length-1];
+}
+
+/* ---------- checking ---------- */
+function parseVal(s,pct){
+  s=String(s).trim().replace(/\s+/g,"").replace(/,/g,".").replace(/[−–]/g,"-");
+  let isPct=false; if(s.endsWith("%")){ isPct=true; s=s.slice(0,-1); }
+  let v; if(s.includes("/")){ const [a,b]=s.split("/"); v=Number(a)/Number(b); } else v=Number(s);
+  if(s==="") return NaN;
+  if(isPct && !pct) v/=100;
+  return v;
+}
+const norm=s=>String(s).toLowerCase().replace(/\s+/g,"").replace(/racine|sqrt|rac/g,"√").replace(/[rv]/g,"√").replace(/\*/g,"×").replace(/x/g,"×");
+function check(c,input){
+  switch(c.kind){
+    case "num":{ const v=parseVal(input,c.pct); return isFinite(v)&&Math.abs(v-c.val)<=c.tol+1e-9; }
+    case "frac":{ if(!input.includes("/")) return false; const v=parseVal(input); return isFinite(v)&&Math.abs(v-c.val)<1e-6; }
+    case "pair":{ const m=String(input).match(/(\d+)\D+(\d+)/); if(!m) return false; const a=+m[1],b=+m[2]; return a*b===c.val&&a>=2&&b>=2&&a<=12&&b<=12; }
+    case "str": return c.accept.map(norm).includes(norm(input));
+  }
+  return false;
+}
+
+/* ---------- card rendering ---------- */
+const DIRL={fwd:"calcul → résultat",rev:"résultat → calcul"};
+function lvlDots(id){ const b=(store.prog[id]||{}).b||0; return `<span class="lvl" title="Niveau ${b}/5">${[1,2,3,4,5].map(i=>`<i class="${i<=b?"on":""}"></i>`).join("")}</span>`; }
+function next(reset){
+  clearTimeout(adv); cancelAnimationFrame(raf);
+  const c=pick(); cur=c; const el=$("#card");
+  if(!c){ phase="idle"; el.innerHTML=`<div class="empty">Coche au moins un paquet à gauche pour commencer.</div>`; $("#keys").textContent=""; return; }
+  recent.push(c.id); if(recent.length>4) recent.shift();
+  const d=D[c.deck];
+  let az="";
+  if(c.kind==="flash") az=`<button class="btn primary" id="reveal">Retourner <kbd>Espace</kbd></button>`;
+  else if(c.kind==="choice") az=`<button class="btn" data-ch="1">Premier <kbd>P</kbd></button><button class="btn" data-ch="0">Composé <kbd>C</kbd></button>`;
+  else az=`<input id="ans" autocomplete="off" inputmode="${c.kind==="str"||c.kind==="pair"?"text":"decimal"}" aria-label="Ta réponse"><button class="btn primary" id="go">Valider</button><button class="btn ghost" id="skip">Je ne sais pas</button>`;
+  el.innerHTML=`<div class="meta"><span class="tag">${d.name}</span><span class="dir">${DIRL[c.dir]}</span>${lvlDots(c.id)}</div>
+    <div class="timer" id="tm"><i></i></div>
+    <div class="qzone"><div class="q ${c.qc||""}">${c.q}</div>${c.sub?`<div class="sub">${c.sub}</div>`:""}</div>
+    <div class="azone" id="az">${az}</div><div class="fb" id="fb"></div>`;
+  phase="ask"; t0=performance.now(); tick();
+  $("#keys").textContent=c.kind==="flash"?"Espace pour retourner, puis 1 = je savais, 2 = à revoir":c.kind==="choice"?"P = premier, C = composé":"Entrée pour valider";
+  if(c.kind==="flash") $("#reveal").onclick=reveal;
+  else if(c.kind==="choice") el.querySelectorAll("[data-ch]").forEach(b=>b.onclick=()=>answerChoice(b.dataset.ch==="1"));
+  else{
+    const inp=$("#ans");
+    inp.addEventListener("keydown",e=>{ if(e.key==="Enter"){ e.preventDefault(); e.stopPropagation(); if(inp.value.trim()) submit(); } });
+    $("#go").onclick=()=>{ if(inp.value.trim()) submit(); else inp.focus(); };
+    $("#skip").onclick=()=>finish(false,null);
+    if(!reset || document.activeElement===document.body || document.activeElement===null || el.contains(document.activeElement)) inp.focus({preventScroll:true});
+  }
+}
+function tick(){
+  const tm=$("#tm"); if(!tm||phase!=="ask") return;
+  const t=(performance.now()-t0)/1000, tg=D[cur.deck].target;
+  tm.firstChild.style.width=Math.min(100,100*t/(tg*2))+"%";
+  tm.classList.toggle("slow",t>tg);
+  raf=requestAnimationFrame(tick);
+}
+function elapsed(){ return (performance.now()-t0)/1000; }
+function submit(){ const inp=$("#ans"); finish(check(cur,inp.value),inp.value); }
+function answerChoice(isPrime){ if(phase!=="ask") return; finish(isPrime===cur.val,isPrime?"premier":"composé"); }
+function reveal(){
+  if(phase!=="ask") return;
+  phase="revealed"; cur._t=elapsed(); cancelAnimationFrame(raf);
+  $("#fb").className="fb"; $("#fb").innerHTML=`<div class="ans">${cur.show}</div>`;
+  $("#az").innerHTML=`<button class="btn good" id="g1">Je savais <kbd>1</kbd></button><button class="btn bad" id="g2">À revoir <kbd>2</kbd></button>`;
+  $("#g1").onclick=()=>finish(true,null,cur._t); $("#g2").onclick=()=>finish(false,null,cur._t);
+}
+function finish(ok,given,tOverride){
+  if(phase!=="ask"&&phase!=="revealed") return;
+  cancelAnimationFrame(raf);
+  const t=tOverride!=null?tOverride:elapsed(), tg=D[cur.deck].target, fast=t<=tg;
+  const p=prog(cur.id); p.n++;
+  if(ok&&fast) p.b=Math.min(5,p.b+1); else if(!ok) p.b=0; else p.b=Math.max(p.b,1);
+  save();
+  session.n++; if(ok){ session.ok++; session.tSum+=t; session.tN++; session.streak++; } else session.streak=0;
+  renderStats(); updateMastery();
+  phase="feedback";
+  const fb=$("#fb"), ts=t.toFixed(1).replace(".",",")+" s";
+  const cls=ok?(fast?"ok":"slow"):"ko";
+  const verdict=ok?(fast?`Juste · ${ts}`:`Juste mais lent · ${ts} (objectif ${tg} s)`):(given==null?"À revoir":"Faux");
+  fb.className="fb "+cls;
+  fb.innerHTML=`<div class="verdict">${verdict}</div>`+
+    ((!ok||cur.kind==="flash"||cur.kind==="choice"||cur.kind==="pair")?`<div class="ans"><mark>${cur.show}</mark></div>`:"")+
+    (cur.note?`<div class="note">${cur.note}</div>`:"")+
+    `<div class="hint">Entrée pour continuer</div>`;
+  $("#az").innerHTML=`<button class="btn primary" id="nx">Suivante <kbd>Entrée</kbd></button>`;
+  $("#nx").onclick=()=>next();
+  $("#nx").focus({preventScroll:true});
+  $("#card .lvl").outerHTML=lvlDots(cur.id);
+  if(ok&&fast&&cur.kind!=="flash") adv=setTimeout(()=>{ if(phase==="feedback") next(); },700);
+}
+function renderStats(){
+  $("#s-n").textContent=session.n;
+  $("#s-acc").textContent=session.n?Math.round(100*session.ok/session.n)+" %":"–";
+  $("#s-time").textContent=session.tN?(session.tSum/session.tN).toFixed(1).replace(".",",")+" s":"–";
+  $("#s-streak").textContent=session.streak;
+}
+document.addEventListener("keydown",e=>{
+  if($("#v-train").hidden||!cur) return;
+  if(e.target.tagName==="INPUT"&&e.target.type==="checkbox") return;
+  const k=e.key.toLowerCase();
+  if(phase==="feedback"&&(k==="enter"||k===" ")){ e.preventDefault(); next(); return; }
+  if(cur.kind==="flash"){
+    if(phase==="ask"&&(k===" "||k==="enter")){ e.preventDefault(); reveal(); return; }
+    if(phase==="revealed"&&(k==="1"||k==="j")){ e.preventDefault(); finish(true,null,cur._t); return; }
+    if(phase==="revealed"&&(k==="2"||k==="f")){ e.preventDefault(); finish(false,null,cur._t); return; }
+  }
+  if(cur.kind==="choice"&&phase==="ask"){
+    if(k==="p"){ e.preventDefault(); answerChoice(true); }
+    if(k==="c"){ e.preventDefault(); answerChoice(false); }
+  }
+});
+
+/* ---------- reference sheets ---------- */
+function sheet(d,inner){
+  return `<section class="sheet" id="ref-${d.id}"><div class="sheet-h"><div><h2>${d.name}</h2><p>${d.blurb}</p></div><button class="chip" data-train="${d.id}">Entraîner ce paquet</button></div>${inner}</section>`;
+}
+function tiles(rows,starFn){ return `<div class="tiles">${rows.map(([l,r])=>`<div class="tile ${starFn&&starFn(l,r)?"star":""}"><span class="l">${l}</span><span class="r">${r}</span></div>`).join("")}</div>`; }
+function multTable(a0,a1,b0,b1,tid){
+  let h=`<div class="scroll"><table class="mt" id="${tid}"><tr><th>×</th>`;
+  for(let b=b0;b<=b1;b++) h+=`<th>${b}</th>`; h+="</tr>";
+  for(let a=a0;a<=a1;a++){ h+=`<tr><th>${a}</th>`; for(let b=b0;b<=b1;b++) h+=`<td data-a="${a}" data-b="${b}" data-v="${a*b}" class="${a===b?"sq":""}">${a*b}</td>`; h+="</tr>"; }
+  return h+`</table></div><p class="mtinfo" id="${tid}-info">Clique ou survole un produit.</p>`;
+}
+function renderRef(){
+  let h="";
+  h+=sheet(D.mult,multTable(1,12,1,12,"mt1"));
+  h+=sheet(D.mult2,multTable(13,19,2,9,"mt2"));
+  h+=sheet(D.sq,tiles(SQ.map(n=>[`${n}²`,n*n]),(l)=>/^\d*5²$/.test(l)));
+  h+=sheet(D.cube,tiles([...Array(12).keys()].map(i=>[`${i+1}³`,(i+1)**3])));
+  // powers with shared values
+  const byVal={}; POW.forEach(([b,e0,e1])=>{ for(let e=e0;e<=e1;e++) (byVal[b**e]=byVal[b**e]||[]).push(`${b}${sup(e)}`); });
+  const shared=Object.keys(byVal).filter(v=>byVal[v].length>1).map(Number).sort((a,b)=>a-b);
+  let pw=`<div class="scroll"><table class="dt"><tr><th>Base</th><th>Puissances</th></tr>`;
+  POW.forEach(([b,e0,e1])=>{ const cells=[]; for(let e=e0;e<=e1;e++){ const v=b**e; cells.push(`${b}${sup(e)} = ${byVal[v].length>1?`<mark>${v}</mark>`:v}`); } pw+=`<tr><td class="m">${b}</td><td class="m" style="white-space:normal">${cells.join(" · ")}</td></tr>`; });
+  pw+=`<tr><td class="m">2⁻ⁿ</td><td class="m" style="white-space:normal">2⁻¹ = 0.5 · 2⁻² = 0.25 · 2⁻³ = 0.125 · 2⁻⁴ = 0.0625</td></tr></table></div>`;
+  pw+=`<div class="fsec" style="margin-top:16px">Même nombre, plusieurs écritures</div>`+tiles(shared.map(v=>[v,byVal[v].join(" = ")]));
+  h+=sheet(D.pow,pw);
+  // primes
+  let pg='<div class="ptables">';
+  for(let blk=0;blk<3;blk++){ pg+='<div class="pgrid">'; for(let n=blk*100+1;n<=blk*100+100;n++){ const p=IS[n], t=TRAPS.includes(n); pg+=`<span class="${p?"p":t?"t":""}" ${t?`title="${n} = ${factor(n)}"`:""}>${n}</span>`; } pg+="</div>"; }
+  pg+=`</div><div class="legend"><span><i style="background:var(--accent)"></i>premier</span><span><i style="outline:1.5px dashed var(--bad);outline-offset:-2px"></i>faux premier (piège)</span><span>Au-delà de 5, un premier finit toujours par 1, 3, 7 ou 9 : regarde les colonnes.</span></div>`;
+  pg+=`<div class="fsec" style="margin-top:16px">Faux premiers à connaître</div>`+tiles(TRAPS.map(n=>[n,factor(n)]));
+  pg+=`<div class="fsec" style="margin-top:16px">Premiers de 300 à 450</div><p class="mono" style="margin:0;overflow-wrap:anywhere">${PRIMES.filter(p=>p>300).join(" · ")}</p>`;
+  h+=sheet(D.prime,pg);
+  // fractions
+  let ft=`<div class="scroll"><table class="dt"><tr><th>Fraction</th><th>Décimal</th><th>%</th></tr>`;
+  FR.forEach(([n,d])=>{ ft+=`<tr><td class="m">${n}/${d}</td><td class="m">${decRep(n,d)}</td><td class="m">${pctStr(n/d)}</td></tr>`; });
+  h+=sheet(D.frac,ft+"</table></div>");
+  // roots
+  let rt=`<div class="cols2"><div><div class="fsec">Valeurs approchées</div>`+
+    [["√2","1.414"],["√3","1.732"],["√5","2.236"],["√6","2.449"],["√7","2.646"],["√8","2.828"],["√10","3.162"],["∛2","1.26"],["∛3","1.442"],["π","3.1416 ≈ 22/7"]].map(([k,v])=>`<div class="fl"><span class="k mono">${k}</span><span class="v">${v}</span></div>`).join("")+
+    `<div class="fsec">Racines cubiques</div>`+[["∛16","2∛2"],["∛54","3∛2"],["∛24","2∛3"],["∛81","3∛3"],["∛128","4∛2"],["∛250","5∛2"],["∛0.001","0.1"],["∛0.008","0.2"],["∛0.027","0.3"],["∛0.125","0.5"]].map(([k,v])=>`<div class="fl"><span class="k mono">${k}</span><span class="v">${v}</span></div>`).join("")+
+    `</div><div><div class="fsec">Simplifications</div>`+ROOTSIMP.map(([N,s])=>`<div class="fl"><span class="k mono">√${N}</span><span class="v">${s}</span></div>`).join("")+`</div></div>`;
+  h+=sheet(D.root,rt);
+  // factorials
+  let fa=`<div class="cols2"><div><div class="fsec">Factorielles</div>`+F.map((v,n)=>`<div class="fl"><span class="k mono">${n}!</span><span class="v">${v}</span></div>`).join("")+
+    `</div><div><div class="fsec">Combinaisons C(n, k)</div>`+COMB.map(([n,k])=>`<div class="fl"><span class="k mono">C(${n},${k})</span><span class="v">${C(n,k)}</span></div>`).join("")+`</div></div>`;
+  h+=sheet(D.fact,fa);
+  ["pct","dec"].forEach(id=>{ h+=sheet(D[id],`<div class="cols2">${D[id].cards.map(c=>`<div class="fl"><span class="k">${c.q}</span><span class="v">${c.show}</span></div>`).join("")}</div>`); });
+  ["idr","alg","nb","stats","proba","geo"].forEach(id=>{
+    const d=D[id]; let body="", open=false;
+    d.ref.forEach(r=>{ if(r.sec){ if(open) body+="</div>"; body+=`<div><div class="fsec">${r.sec}</div>`; open=true; } else body+=`<div class="fl"><span class="k">${r.k}</span><span class="v">${r.v}</span></div>`; });
+    if(open) body+="</div>";
+    h+=sheet(d,`<div class="cols2">${body}</div>`);
+  });
+  $("#refbody").innerHTML=h;
+  $("#refnav").innerHTML=DECKS.map(d=>`<a href="#ref-${d.id}">${d.name}</a>`).join("");
+  $("#refnav").querySelectorAll("a").forEach(a=>a.addEventListener("click",e=>{ e.preventDefault(); document.querySelector(a.getAttribute("href")).scrollIntoView({behavior:"smooth",block:"start"}); }));
+  document.querySelectorAll("[data-train]").forEach(b=>b.onclick=()=>{ setSel([b.dataset.train]); show("train"); });
+  ["mt1","mt2"].forEach(tid=>{
+    const t=$("#"+tid), info=$("#"+tid+"-info");
+    const hl=td=>{
+      const v=td.dataset.v, a=td.dataset.a, b=td.dataset.b;
+      t.querySelectorAll("td").forEach(x=>{ x.classList.toggle("same",x.dataset.v===v); x.classList.toggle("cross",x.dataset.v!==v&&(x.dataset.a===a||x.dataset.b===b)); });
+      const pairs=[...t.querySelectorAll(`td[data-v="${v}"]`)].map(x=>`${x.dataset.a} × ${x.dataset.b}`);
+      info.innerHTML=`<mark>${v}</mark> = ${pairs.join(" = ")}`;
+    };
+    t.addEventListener("mouseover",e=>{ const td=e.target.closest("td"); if(td) hl(td); });
+    t.addEventListener("click",e=>{ const td=e.target.closest("td"); if(td) hl(td); });
+  });
+}
+
+/* ---------- tabs ---------- */
+function show(v){
+  document.querySelectorAll(".tabs button").forEach(b=>b.setAttribute("aria-selected",b.dataset.view===v));
+  $("#v-train").hidden=v!=="train"; $("#v-ref").hidden=v!=="ref"; $("#v-method").hidden=v!=="method";
+  try{ localStorage.setItem(KEY+"-tab",v); }catch(e){}
+  if(v==="train"&&phase==="ask"){ const i=$("#ans"); if(i) i.focus({preventScroll:true}); }
+  window.scrollTo({top:0});
+}
+document.querySelectorAll(".tabs button").forEach(b=>b.onclick=()=>show(b.dataset.view));
+
+renderRail(); renderRef(); renderStats(); next(true);
+let tab="train"; try{ tab=localStorage.getItem(KEY+"-tab")||"train"; }catch(e){}
+if(location.hash==="#fiches") tab="ref"; if(location.hash==="#methode") tab="method";
+if(tab!=="train") show(tab);
+})();
+</script>
+
+</body></html>
